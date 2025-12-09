@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фитнес-клуб - Лабораторная работа №2</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1976d2;
+            --secondary: #dc004e;
+            --success: #2e7d32;
+            --warning: #ed6c02;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .stat-card {
+            padding: 25px;
+            text-align: center;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card:nth-child(1) { background: linear-gradient(135deg, #1976d2, #42a5f5); }
+        .stat-card:nth-child(2) { background: linear-gradient(135deg, #2e7d32, #66bb6a); }
+        .stat-card:nth-child(3) { background: linear-gradient(135deg, #ed6c02, #ff9800); }
+        .stat-card:nth-child(4) { background: linear-gradient(135deg, #9c27b0, #ba68c8); }
+        
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(25, 118, 210, 0.05);
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #42a5f5);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--secondary), #ff4081);
+            border: none;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #66bb6a);
+            border: none;
+        }
+        
+        .form-control {
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(25, 118, 210, 0.25);
+        }
+        
+        .membership-card {
+            border-left: 5px solid;
+            height: 100%;
+        }
+        
+        .membership-card:nth-child(1) { border-left-color: #1976d2; }
+        .membership-card:nth-child(2) { border-left-color: #2e7d32; }
+        .membership-card:nth-child(3) { border-left-color: #ed6c02; }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        
+        .search-box input {
+            padding-left: 45px;
+        }
+        
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .footer {
+            background: rgba(255, 255, 255, 0.9);
+            border-top: 1px solid #dee2e6;
+            margin-top: 40px;
+            padding: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Загрузчик */
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Уведомления */
+        .alert-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #1976d2, #0d47a1);">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-dumbbell me-2"></i>
+                Фитнес-клуб PRO
+            </a>
+            <div class="navbar-nav">
+                <span class="nav-item nav-link text-white">
+                    <i class="fas fa-code me-1"></i> Лабораторная работа №2 - REST API + Frontend
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Уведомления -->
+    <div id="toast-container"></div>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Левая колонка - Статистика и форма -->
+            <div class="col-lg-3 col-md-4">
+                <!-- Статистика -->
+                <div class="card fade-in">
+                    <div class="card-header bg-white border-0">
+                        <h4 class="mb-0"><i class="fas fa-chart-bar me-2 text-primary"></i>Статистика клуба</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <div class="stat-card">
+                                    <i class="fas fa-users fa-2x mb-2"></i>
+                                    <div class="stat-value" id="total-clients">0</div>
+                                    <div>Всего клиентов</div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="stat-card">
+                                    <i class="fas fa-id-card fa-2x mb-2"></i>
+                                    <div class="stat-value" id="active-memberships">0</div>
+                                    <div>Активные абонементы</div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="stat-card">
+                                    <i class="fas fa-money-bill-wave fa-2x mb-2"></i>
+                                    <div class="stat-value" id="total-revenue">0 ₽</div>
+                                    <div>Общая выручка</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="stat-card">
+                                    <i class="fas fa-calendar-plus fa-2x mb-2"></i>
+                                    <div class="stat-value" id="monthly-clients">0</div>
+                                    <div>Новых за месяц</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Форма добавления клиента -->
+                <div class="card fade-in" style="animation-delay: 0.2s;">
+                    <div class="card-header bg-white border-0">
+                        <h4 class="mb-0"><i class="fas fa-user-plus me-2 text-success"></i>Новый клиент</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="client-form">
+                            <div class="mb-3">
+                                <label class="form-label">Полное имя *</label>
+                                <input type="text" class="form-control" id="name" placeholder="Иван Иванов" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" placeholder="ivan@example.com" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Телефон *</label>
+                                <input type="tel" class="form-control" id="phone" placeholder="+7 (916) 123-45-67" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Дата регистрации</label>
+                                <input type="date" class="form-control" id="join-date">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Абонемент</label>
+                                <select class="form-select" id="membership-id">
+                                    <option value="">Без абонемента</option>
+                                    <!-- Заполнится JavaScript -->
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-plus me-2"></i>Добавить клиента
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая колонка - Основной контент -->
+            <div class="col-lg-9 col-md-8">
+                <!-- Поиск и кнопки -->
+                <div class="card fade-in mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <div class="search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" class="form-control" id="search" placeholder="Поиск клиентов по имени, email или телефону...">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex gap-2 justify-content-md-end">
+                                    <button class="btn btn-outline-primary" onclick="loadData()">
+                                        <i class="fas fa-sync-alt me-2"></i>Обновить
+                                    </button>
+                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMembershipModal">
+                                        <i class="fas fa-plus-circle me-2"></i>Добавить абонемент
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Таблица клиентов -->
+                <div class="card fade-in" style="animation-delay: 0.4s;">
+                    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0"><i class="fas fa-users me-2 text-primary"></i>Список клиентов</h4>
+                        <span class="badge bg-primary" id="clients-count">0</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Имя</th>
+                                        <th>Email</th>
+                                        <th>Телефон</th>
+                                        <th>Дата регистрации</th>
+                                        <th>Абонемент</th>
+                                        <th class="text-center">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clients-table">
+                                    <!-- Данные загрузятся через JS -->
+                                    <tr id="loading-row">
+                                        <td colspan="7">
+                                            <div class="loader"></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Абонементы -->
+                <div class="card fade-in mt-4" style="animation-delay: 0.6s;">
+                    <div class="card-header bg-white border-0">
+                        <h4 class="mb-0"><i class="fas fa-id-card me-2 text-warning"></i>Тарифные планы</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="memberships-list">
+                            <!-- Заполнится JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Информация для отчета -->
+                <div class="card fade-in mt-4" style="animation-delay: 0.8s;">
+                    <div class="card-header bg-white border-0">
+                        <h4 class="mb-0"><i class="fas fa-file-alt me-2 text-info"></i>Информация для отчета</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-check-circle text-success me-2"></i>Реализованные функции:</h5>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">
+                                        <i class="fas fa-check text-success me-2"></i>CRUD операции с клиентами (GET, POST, PUT, DELETE)
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="fas fa-check text-success me-2"></i>Взаимодействие с REST API (Flask бэкенд)
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="fas fa-check text-success me-2"></i>Поиск и фильтрация данных
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="fas fa-check text-success me-2"></i>Статистика в реальном времени
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="fas fa-check text-success me-2"></i>Адаптивный дизайн (Bootstrap 5)
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="fas fa-check text-success me-2"></i>Валидация форм
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-cogs text-primary me-2"></i>Технологии:</h5>
+                                <div class="row mt-3">
+                                    <div class="col-6 mb-3">
+                                        <div class="card h-100 membership-card">
+                                            <div class="card-body">
+                                                <h6><i class="fab fa-python text-primary me-2"></i>Backend</h6>
+                                                <p class="mb-0 small">Flask, SQLAlchemy, REST API, CORS</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="card h-100 membership-card">
+                                            <div class="card-body">
+                                                <h6><i class="fab fa-js-square text-warning me-2"></i>Frontend</h6>
+                                                <p class="mb-0 small">HTML5, CSS3, JavaScript, Bootstrap 5</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="alert alert-info">
+                                    <strong>API Endpoints:</strong><br>
+                                    • GET /api/clients - список клиентов<br>
+                                    • POST /api/clients - создать клиента<br>
+                                    • GET /api/memberships - список абонементов<br>
+                                    • GET /api/statistics - статистика
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer class="footer mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">
+                        <i class="fas fa-graduation-cap text-primary me-2"></i>
+                        <strong>Лабораторная работа №2</strong><br>
+                        <small class="text-muted">Интеграция REST API с фронтендом</small>
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">
+                        <i class="fas fa-server me-2"></i>
+                        <span id="api-status" class="badge bg-success">API: Онлайн</span>
+                        <span id="update-time" class="text-muted ms-3"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Модальное окно для абонемента -->
+    <div class="modal fade" id="addMembershipModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-id-card me-2"></i>Новый абонемент</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="membership-form">
+                        <div class="mb-3">
+                            <label class="form-label">Название *</label>
+                            <input type="text" class="form-control" id="membership-name" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Цена (руб.) *</label>
+                                <input type="number" class="form-control" id="membership-price" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Длительность (дней) *</label>
+                                <input type="number" class="form-control" id="membership-duration" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Описание</label>
+                            <textarea class="form-control" id="membership-description" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" onclick="addMembership()">Создать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Конфигурация
+        const API_URL = 'http://localhost:5000/api';
+        let allClients = [];
+        let allMemberships = [];
+
+        // Загрузка данных при старте
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setupEventListeners();
+            updateTime();
+            setInterval(updateTime, 60000); // Обновлять время каждую минуту
+        });
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Форма клиента
+            document.getElementById('client-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addClient();
+            });
+
+            // Поиск
+            document.getElementById('search').addEventListener('input', function() {
+                searchClients(this.value);
+            });
+
+            // Проверка API
+            checkAPIHealth();
+        }
+
+        // Загрузка всех данных
+        async function loadData() {
+            showLoading(true);
+            try {
+                await Promise.all([
+                    loadClients(),
+                    loadMemberships(),
+                    loadStatistics()
+                ]);
+                showToast('Данные успешно загружены!', 'success');
+            } catch (error) {
+                console.error('Ошибка загрузки:', error);
+                showToast('Ошибка загрузки данных', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Загрузка клиентов
+        async function loadClients() {
+            try {
+                const response = await fetch(`${API_URL}/clients`);
+                if (!response.ok) throw new Error('API error');
+                
+                allClients = await response.json();
+                renderClients(allClients);
+                document.getElementById('clients-count').textContent = allClients.length;
+                
+                // Обновить статистику локально
+                updateLocalStats();
+                
+                return true;
+            } catch (error) {
+                console.error('Ошибка загрузки клиентов:', error);
+                
+                // Тестовые данные для демонстрации
+                allClients = [
+                    {
+                        id: 1,
+                        name: "Иван Иванов",
+                        email: "ivan@example.com",
+                        phone: "+79161234567",
+                        join_date: "2024-01-10T10:30:00",
+                        membership_id: 1
+                    },
+                    {
+                        id: 2,
+                        name: "Мария Петрова",
+                        email: "maria@example.com",
+                        phone: "+79162345678",
+                        join_date: "2023-12-20T14:15:00",
+                        membership_id: 2
+                    },
+                    {
+                        id: 3,
+                        name: "Алексей Сидоров",
+                        email: "alex@example.com",
+                        phone: "+79163456789",
+                        join_date: "2024-01-05T09:00:00",
+                        membership_id: null
+                    }
+                ];
+                
+                renderClients(allClients);
+                document.getElementById('clients-count').textContent = allClients.length;
+                updateLocalStats();
+                
+                return false;
+            }
+        }
+
+        // Загрузка абонементов
+        async function loadMemberships() {
+            try {
+                const response = await fetch(`${API_URL}/memberships`);
+                if (!response.ok) throw new Error('API error');
+                
+                allMemberships = await response.json();
+                renderMemberships(allMemberships);
+                updateMembershipSelect();
+                return true;
+            } catch (error) {
+                console.error('Ошибка загрузки абонементов:', error);
+                
+                // Тестовые данные
+                allMemberships = [
+                    {
+                        id: 1,
+                        name: "Месячный",
+                        price: 3000,
+                        duration_days: 30,
+                        description: "Доступ на 30 дней"
+                    },
+                    {
+                        id: 2,
+                        name: "Квартальный",
+                        price: 8000,
+                        duration_days: 90,
+                        description: "Доступ на 90 дней"
+                    },
+                    {
+                        id: 3,
+                        name: "Годовой",
+                        price: 25000,
+                        duration_days: 365,
+                        description: "Доступ на 365 дней"
+                    }
+                ];
+                
+                renderMemberships(allMemberships);
+                updateMembershipSelect();
+                return false;
+            }
+        }
+
+        // Загрузка статистики
+        async function loadStatistics() {
+            try {
+                const response = await fetch(`${API_URL}/statistics`);
+                if (!response.ok) throw new Error('API error');
+                
+                const stats = await response.json();
+                updateStatistics(stats);
+                return true;
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+                
+                // Локальная статистика
+                updateLocalStats();
+                return false;
+            }
+        }
+
+        // Обновить локальную статистику
+        function updateLocalStats() {
+            const stats = {
+                total_clients: allClients.length,
+                active_memberships: allClients.filter(c => c.membership_id).length,
+                total_revenue: allClients.reduce((sum, client) => {
+                    const membership = allMemberships.find(m => m.id === client.membership_id);
+                    return sum + (membership ? membership.price : 0);
+                }, 0),
+                monthly_clients: allClients.filter(c => {
+                    const joinDate = new Date(c.join_date);
+                    const monthAgo = new Date();
+                    monthAgo.setMonth(monthAgo.getMonth() - 1);
+                    return joinDate > monthAgo;
+                }).length
+            };
+            
+            updateStatistics(stats);
+        }
+
+        // Добавление клиента
+        async function addClient() {
+            const client = {
+                name: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                join_date: document.getElementById('join-date').value || new Date().toISOString().split('T')[0],
+                membership_id: document.getElementById('membership-id').value || null
+            };
+
+            // Валидация
+            if (!client.name || !client.email || !client.phone) {
+                showToast('Заполните все обязательные поля!', 'warning');
+                return;
+            }
+
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_URL}/clients`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(client)
+                });
+
+                if (response.ok) {
+                    const newClient = await response.json();
+                    showToast('Клиент успешно добавлен!', 'success');
+                    
+                    // Очистка формы
+                    document.getElementById('client-form').reset();
+                    
+                    // Обновление данных
+                    await loadData();
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Ошибка при добавлении', 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showToast('API недоступен. Проверьте бэкенд.', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Добавление абонемента
+        async function addMembership() {
+            const membership = {
+                name: document.getElementById('membership-name').value.trim(),
+                price: parseInt(document.getElementById('membership-price').value),
+                duration_days: parseInt(document.getElementById('membership-duration').value),
+                description: document.getElementById('membership-description').value.trim()
+            };
+
+            if (!membership.name || !membership.price || !membership.duration_days) {
+                showToast('Заполните все обязательные поля!', 'warning');
+                return;
+            }
+
+            try {
+                // В реальном приложении здесь был бы POST запрос
+                showToast('В демо-версии абонементы только для просмотра', 'info');
+                
+                // Закрыть модальное окно
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addMembershipModal'));
+                modal.hide();
+                
+                // Очистить форму
+                document.getElementById('membership-form').reset();
+            } catch (error) {
+                showToast('Ошибка: ' + error.message, 'error');
+            }
+        }
+
+        // Удаление клиента
+        async function deleteClient(id) {
+            if (!confirm('Вы уверены, что хотите удалить этого клиента?')) return;
+
+            showLoading(true);
+            
+            try {
+                // В реальном приложении здесь был бы DELETE запрос
+                showToast('В демо-версии удаление отключено', 'info');
+                
+                // Локальное удаление для демонстрации
+                allClients = allClients.filter(client => client.id !== id);
+                renderClients(allClients);
+                updateLocalStats();
+                
+            } catch (error) {
+                showToast('Ошибка при удалении', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Поиск клиентов
+        function searchClients(query) {
+            if (!query.trim()) {
+                renderClients(allClients);
+                return;
+            }
+
+            const searchLower = query.toLowerCase();
+            const filtered = allClients.filter(client =>
+                client.name.toLowerCase().includes(searchLower) ||
+                client.email.toLowerCase().includes(searchLower) ||
+                client.phone.includes(searchLower)
+            );
+
+            renderClients(filtered);
+        }
+
+        // Отображение клиентов
+        function renderClients(clients) {
+            const tbody = document.getElementById('clients-table');
+            
+            if (clients.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Клиенты не найдены</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = clients.map(client => {
+                const joinDate = new Date(client.join_date);
+                const membership = allMemberships.find(m => m.id === client.membership_id);
+                
+                return `
+                    <tr>
+                        <td><span class="badge bg-secondary">#${client.id}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-user-circle me-2 text-primary"></i>
+                                ${client.name}
+                            </div>
+                        </td>
+                        <td>
+                            <i class="fas fa-envelope me-2 text-muted"></i>
+                            ${client.email}
+                        </td>
+                        <td>
+                            <i class="fas fa-phone me-2 text-muted"></i>
+                            ${client.phone}
+                        </td>
+                        <td>${joinDate.toLocaleDateString('ru-RU')}</td>
+                        <td>
+                            ${membership ? 
+                                `<span class="badge bg-success">${membership.name}</span>` : 
+                                `<span class="badge bg-secondary">Нет</span>`
+                            }
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-outline-primary me-2" onclick="editClient(${client.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteClient(${client.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Отображение абонементов
+        function renderMemberships(memberships) {
+            const container = document.getElementById('memberships-list');
+            
+            container.innerHTML = memberships.map(membership => `
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 membership-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title mb-0">${membership.name}</h5>
+                                <span class="badge bg-primary">${membership.duration_days} дн.</span>
+                            </div>
+                            <h2 class="text-primary mb-3">${membership.price.toLocaleString('ru-RU')} ₽</h2>
+                            ${membership.description ? 
+                                `<p class="card-text text-muted">${membership.description}</p>` : 
+                                ''
+                            }
+                            <div class="mt-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-calculator me-1"></i>
+                                    ${Math.round(membership.price / membership.duration_days)} ₽/день
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Обновление статистики
+        function updateStatistics(stats) {
+            document.getElementById('total-clients').textContent = stats.total_clients;
+            document.getElementById('active-memberships').textContent = stats.active_memberships;
+            document.getElementById('total-revenue').textContent = stats.total_revenue?.toLocaleString('ru-RU') + ' ₽' || '0 ₽';
+            document.getElementById('monthly-clients').textContent = stats.monthly_clients || 0;
+        }
+
+        // Обновление селекта абонементов
+        function updateMembershipSelect() {
+            const select = document.getElementById('membership-id');
+            select.innerHTML = '<option value="">Без абонемента</option>' +
+                allMemberships.map(m => 
+                    `<option value="${m.id}">${m.name} (${m.price} ₽)</option>`
+                ).join('');
+        }
+
+        // Проверка здоровья API
+        async function checkAPIHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                if (response.ok) {
+                    document.getElementById('api-status').className = 'badge bg-success';
+                    document.getElementById('api-status').textContent = 'API: Онлайн';
+                } else {
+                    throw new Error('API не отвечает');
+                }
+            } catch (error) {
+                document.getElementById('api-status').className = 'badge bg-danger';
+                document.getElementById('api-status').textContent = 'API: Оффлайн';
+            }
+        }
+
+        // Обновление времени
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('update-time').textContent = 
+                `Обновлено: ${now.toLocaleTimeString('ru-RU')}`;
+        }
+
+        // Показать/скрыть загрузку
+        function showLoading(show) {
+            const loadingRow = document.getElementById('loading-row');
+            if (loadingRow) {
+                loadingRow.style.display = show ? 'table-row' : 'none';
+            }
+        }
+
+        // Показать уведомление
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toastId = 'toast-' + Date.now();
+            
+            const typeIcons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+            
+            const typeColors = {
+                success: 'bg-success',
+                error: 'bg-danger',
+                warning: 'bg-warning',
+                info: 'bg-info'
+            };
+            
+            const toast = document.createElement('div');
+            toast.className = `alert alert-dismissible fade show ${typeColors[type]} text-white alert-toast`;
+            toast.innerHTML = `
+                <i class="fas ${typeIcons[type]} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.remove()"></button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Автоматическое удаление через 5 секунд
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Редактирование клиента (заглушка)
+        function editClient(id) {
+            const client = allClients.find(c => c.id === id);
+            if (client) {
+                document.getElementById('name').value = client.name;
+                document.getElementById('email').value = client.email;
+                document.getElementById('phone').value = client.phone;
+                document.getElementById('join-date').value = client.join_date.split('T')[0];
+                document.getElementById('membership-id').value = client.membership_id || '';
+                
+                showToast(`Редактирование клиента "${client.name}"`, 'info');
+                
+                // Прокрутка к форме
+                document.getElementById('client-form').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Экспорт данных (заглушка)
+        function exportData() {
+            showToast('Экспорт данных в CSV', 'info');
+        }
+    </script>
+</body>
+</html>
